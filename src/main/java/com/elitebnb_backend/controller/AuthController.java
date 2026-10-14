@@ -10,7 +10,7 @@ import com.elitebnb_backend.dto.VerifyEmailRequest;
 import com.elitebnb_backend.dto.ResendVerificationRequest;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping({"/api/auth", "/auth"})
 public class AuthController {
 
     private final AuthService authService;

@@ -50,8 +50,10 @@ public class SecurityConfig {
                         // =========================
                         // PUBLIC AUTH ENDPOINTS
                         // =========================
+                        // Support both the deployed client's short paths and existing /api clients.
                         .requestMatchers(
                                 "/api/auth/**",
+                                "/auth/**",
                                 "/error"
                         )
                         .permitAll()
@@ -71,51 +73,67 @@ public class SecurityConfig {
                         // =========================
 
                         // HOST'S OWN PROPERTIES
+                        // This rule must precede public property GET rules below.
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/properties/my"
+                                "/api/properties/my",
+                                "/properties/my"
                         )
                         .hasRole("HOST")
 
                         // CREATE PROPERTY
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/properties"
+                                "/api/properties",
+                                "/properties"
                         )
                         .hasRole("HOST")
 
                         // REAL PROPERTY IMAGE UPLOAD
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/properties/*/images/upload"
+                                "/api/properties/*/images/upload",
+                                "/properties/*/images/upload"
                         )
                         .hasRole("HOST")
 
                         // OLD URL-BASED PROPERTY IMAGE
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/properties/*/images"
+                                "/api/properties/*/images",
+                                "/properties/*/images"
                         )
                         .hasRole("HOST")
 
                         // UPDATE PROPERTY
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/api/properties/**"
+                                "/api/properties/**",
+                                "/properties/**"
+                        )
+                        .hasRole("HOST")
+
+                        // DELETE PROPERTY
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/properties/*",
+                                "/properties/*"
                         )
                         .hasRole("HOST")
 
                         // HOST - DELETE PROPERTY IMAGE
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/api/properties/*/images/*"
+                                "/api/properties/*/images/*",
+                                "/properties/*/images/*"
                         )
                         .hasRole("HOST")
 
                         // HOST - CHANGE PROPERTY COVER IMAGE
                         .requestMatchers(
                                 HttpMethod.PATCH,
-                                "/api/properties/*/images/*/cover"
+                                "/api/properties/*/images/*/cover",
+                                "/properties/*/images/*/cover"
                         )
                         .hasRole("HOST")
 
@@ -126,14 +144,16 @@ public class SecurityConfig {
                         // HOST - BLOCK DATES
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/properties/*/availability/block"
+                                "/api/properties/*/availability/block",
+                                "/properties/*/availability/block"
                         )
                         .hasRole("HOST")
 
                         // HOST - UNBLOCK DATES
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/api/properties/*/availability/*"
+                                "/api/properties/*/availability/*",
+                                "/properties/*/availability/*"
                         )
                         .hasRole("HOST")
 
@@ -193,7 +213,14 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/properties",
-                                "/api/properties/**"
+                                "/properties",
+                                "/api/properties/search",
+                                "/properties/search",
+                                "/api/properties/*",
+                                "/properties/*",
+                                "/api/properties/*/images",
+                                "/properties/*/images",
+                                "/api/properties/*/availability"
                         )
                         .permitAll()
 

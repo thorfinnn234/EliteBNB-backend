@@ -20,7 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/properties")
+@RequestMapping({"/api/properties", "/properties"})
 public class PropertyController {
 
     private final PropertyService propertyService;

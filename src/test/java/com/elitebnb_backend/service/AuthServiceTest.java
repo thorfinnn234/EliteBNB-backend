@@ -175,6 +175,38 @@ class AuthServiceTest {
                 .isEqualTo(role);
     }
 
+    @Test
+    void unknownEmailCannotLogin() {
+        LoginRequest request = loginRequest("missing@example.com");
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> authService.login(request))
+                .hasMessage("Invalid email or password");
+        verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void incorrectPasswordCannotLogin() {
+        LoginRequest request = loginRequest("user@example.com");
+        User account = user(request.getEmail(), Role.USER, AccountStatus.ACTIVE);
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(account));
+        when(passwordEncoder.matches(request.getPassword(), account.getPassword())).thenReturn(false);
+        assertThatThrownBy(() -> authService.login(request))
+                .hasMessage("Invalid email or password");
+        verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void unverifiedEmailCannotLogin() {
+        LoginRequest request = loginRequest("user@example.com");
+        User account = user(request.getEmail(), Role.USER, AccountStatus.ACTIVE);
+        account.setEmailVerified(false);
+        when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.of(account));
+        when(passwordEncoder.matches(request.getPassword(), account.getPassword())).thenReturn(true);
+        assertThatThrownBy(() -> authService.login(request))
+                .hasMessage("Please verify your email before logging in");
+        verifyNoInteractions(jwtService);
+    }
+
     private RegisterRequest registerRequest(
             Role role
     ) {
