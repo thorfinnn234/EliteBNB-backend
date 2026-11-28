@@ -36,4 +36,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             User host,
             ReviewStatus status
     );
+
+    boolean existsByProperty(Property property);
 }

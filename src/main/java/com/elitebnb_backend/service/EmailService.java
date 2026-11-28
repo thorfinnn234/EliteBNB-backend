@@ -3,13 +3,19 @@ package com.elitebnb_backend.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class EmailService {
+
+    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 
     private final String brevoApiKey;
     private final String brevoApiUrl;
@@ -50,6 +56,44 @@ public class EmailService {
                 </div>
                 """.formatted(code);
 
+        send(email, "Verify your EliteBNB account", html);
+    }
+
+    public void sendPasswordResetCode(
+            String email,
+            String code
+    ) {
+
+        String html = """
+                <div style="font-family: Arial, sans-serif;">
+                    <h2>Reset your EliteBNB password</h2>
+
+                    <p>We received a request to reset your password.</p>
+
+                    <p>Your reset code is:</p>
+
+                    <h1 style="letter-spacing: 6px;">
+                        %s
+                    </h1>
+
+                    <p>This code expires in 15 minutes.</p>
+
+                    <p>
+                        If you did not request a password reset,
+                        you can ignore this email. Your password will not change.
+                    </p>
+                </div>
+                """.formatted(code);
+
+        send(email, "Reset your EliteBNB password", html);
+    }
+
+    private void send(
+            String email,
+            String subject,
+            String html
+    ) {
+
         HttpHeaders headers = new HttpHeaders();
 
         headers.setContentType(
@@ -73,7 +117,7 @@ public class EmailService {
         Map<String, Object> body = Map.of(
                 "sender", sender,
                 "to", List.of(recipient),
-                "subject", "Verify your EliteBNB account",
+                "subject", subject,
                 "htmlContent", html
         );
 
@@ -83,10 +127,32 @@ public class EmailService {
                         headers
                 );
 
-        restTemplate.postForEntity(
-                brevoApiUrl,
-                request,
-                String.class
-        );
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                    brevoApiUrl,
+                    request,
+                    String.class
+            );
+
+            log.info(
+                    "Brevo accepted email '{}' to {}: {} {}",
+                    subject,
+                    email,
+                    response.getStatusCode(),
+                    response.getBody()
+            );
+        } catch (RestClientResponseException e) {
+            log.error(
+                    "Brevo rejected email '{}' to {}: {} {}",
+                    subject,
+                    email,
+                    e.getStatusCode(),
+                    e.getResponseBodyAsString()
+            );
+            throw new RuntimeException("We couldn't send the email. Please try again later.");
+        } catch (RestClientException e) {
+            log.error("Could not reach Brevo to send '{}' to {}", subject, email, e);
+            throw new RuntimeException("We couldn't send the email. Please try again later.");
+        }
     }
 }

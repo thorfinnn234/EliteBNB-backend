@@ -75,6 +75,9 @@ class PropertyPublicAccessSafetyTest {
     @Mock
     private AdminNotificationService adminNotificationService;
 
+    @Mock
+    private PropertyDeletionPolicy propertyDeletionPolicy;
+
     private PropertyVisibilityService propertyVisibilityService;
     private User guest;
     private User host;
@@ -472,7 +475,8 @@ class PropertyPublicAccessSafetyTest {
                 hostAccessService,
                 propertyVisibilityService,
                 cloudinaryService,
-                adminNotificationService
+                adminNotificationService,
+                propertyDeletionPolicy
         );
     }
 

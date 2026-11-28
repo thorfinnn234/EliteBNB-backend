@@ -34,4 +34,6 @@ public interface ConversationRepository
     List<Conversation> findByHostOrderByUpdatedAtDesc(
             User host
     );
+
+    boolean existsByProperty(Property property);
 }

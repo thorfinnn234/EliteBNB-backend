@@ -366,8 +366,10 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173",
+        // Any localhost/127.0.0.1 port, so local dev works whichever port Vite picks.
+        configuration.setAllowedOriginPatterns(List.of(
+                "http://localhost:[*]",
+                "http://127.0.0.1:[*]",
                 "https://elitebnb-src.vercel.app"
         ));
 

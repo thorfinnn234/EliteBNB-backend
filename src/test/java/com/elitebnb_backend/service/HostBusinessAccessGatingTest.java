@@ -63,6 +63,9 @@ class HostBusinessAccessGatingTest {
     private AdminNotificationService adminNotificationService;
 
     @Mock
+    private PropertyDeletionPolicy propertyDeletionPolicy;
+
+    @Mock
     private NotificationService notificationService;
 
     @Mock
@@ -352,7 +355,8 @@ class HostBusinessAccessGatingTest {
                 hostAccessService,
                 propertyVisibilityService,
                 cloudinaryService,
-                adminNotificationService
+                adminNotificationService,
+                propertyDeletionPolicy
         );
     }
 

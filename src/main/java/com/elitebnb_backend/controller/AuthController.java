@@ -8,6 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.elitebnb_backend.dto.VerifyEmailRequest;
 import com.elitebnb_backend.dto.ResendVerificationRequest;
+import com.elitebnb_backend.dto.ForgotPasswordRequest;
+import com.elitebnb_backend.dto.VerifyResetCodeRequest;
+import com.elitebnb_backend.dto.ResetPasswordRequest;
 
 @RestController
 @RequestMapping({"/api/auth", "/auth"})
@@ -59,6 +62,43 @@ public class AuthController {
 
         return ResponseEntity.ok(
                 "Verification code resent successfully"
+        );
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(
+            @RequestBody ForgotPasswordRequest request
+    ) {
+
+        authService.forgotPassword(request);
+
+        // Same response whether or not the email exists.
+        return ResponseEntity.ok(
+                "If an account exists for this email, a reset code has been sent"
+        );
+    }
+
+    @PostMapping("/verify-reset-code")
+    public ResponseEntity<String> verifyResetCode(
+            @RequestBody VerifyResetCodeRequest request
+    ) {
+
+        authService.verifyResetCode(request);
+
+        return ResponseEntity.ok(
+                "Reset code verified"
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(
+            @RequestBody ResetPasswordRequest request
+    ) {
+
+        authService.resetPassword(request);
+
+        return ResponseEntity.ok(
+                "Password reset successfully"
         );
     }
 }

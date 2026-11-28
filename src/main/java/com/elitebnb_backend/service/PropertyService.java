@@ -39,6 +39,7 @@ public class PropertyService {
     private final PropertyVisibilityService propertyVisibilityService;
     private final CloudinaryService cloudinaryService;
     private final AdminNotificationService adminNotificationService;
+    private final PropertyDeletionPolicy propertyDeletionPolicy;
 
     public PropertyService(
             PropertyRepository propertyRepository,
@@ -47,7 +48,8 @@ public class PropertyService {
             HostAccessService hostAccessService,
             PropertyVisibilityService propertyVisibilityService,
             CloudinaryService cloudinaryService,
-            AdminNotificationService adminNotificationService
+            AdminNotificationService adminNotificationService,
+            PropertyDeletionPolicy propertyDeletionPolicy
     ) {
         this.propertyRepository = propertyRepository;
         this.propertyImageRepository = propertyImageRepository;
@@ -56,6 +58,7 @@ public class PropertyService {
         this.propertyVisibilityService = propertyVisibilityService;
         this.cloudinaryService = cloudinaryService;
         this.adminNotificationService = adminNotificationService;
+        this.propertyDeletionPolicy = propertyDeletionPolicy;
     }
 
     // CREATE PROPERTY
@@ -290,6 +293,7 @@ public class PropertyService {
 
         hostAccessService.requireVerifiedBusinessAccess(email);
 
+        propertyDeletionPolicy.prepareForDeletion(property);
         propertyAvailabilityRepository.deleteByPropertyId(id);
         propertyRepository.delete(property);
     }

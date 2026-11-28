@@ -17,4 +17,6 @@ public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
     boolean existsByUserAndProperty(User user, Property property);
 
     void deleteByUserAndProperty(User user, Property property);
+
+    void deleteByProperty(Property property);
 }

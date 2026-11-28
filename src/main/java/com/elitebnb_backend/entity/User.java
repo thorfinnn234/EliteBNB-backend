@@ -83,6 +83,13 @@ public class User {
 
     private LocalDateTime verificationCodeExpiry;
 
+    // Password reset code (hashed) and its expiry; cleared after a successful reset.
+    private String passwordResetCode;
+
+    private LocalDateTime passwordResetCodeExpiry;
+
+    private Integer passwordResetAttempts;
+
     @Column(updatable = false)
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();

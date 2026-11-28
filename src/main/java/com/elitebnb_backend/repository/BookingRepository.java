@@ -115,4 +115,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Object[]> countBookingsByMonth(
             @Param("start") LocalDateTime start
     );
+
+    boolean existsByProperty(Property property);
 }
